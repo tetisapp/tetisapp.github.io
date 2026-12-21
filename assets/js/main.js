@@ -1,3 +1,4 @@
+import { languageFrom, stories, storyLine } from './stories.js'
 import { buildSignupBatch, isValidEmail, mailtoFallback, normalizeEmail, readCampaign, sendSignup } from './waitlist.js'
 import { beaconSend, createTracker, pageviewProperties, shouldTrack, uuidv7 } from './analytics.js'
 
@@ -184,6 +185,8 @@ function playStory() {
       sentence.classList.toggle('agora', i === index)
       sentence.classList.toggle('lido', i < index)
     })
+    timers.forEach(clearTimeout)
+    timers = []
     const share = (index + 0.6) / sentences.length
     barList.forEach((bar, i) => bar.classList.toggle('tocado', i / barList.length < share))
     const seconds = Math.round(share * STORY_SECONDS)
@@ -223,12 +226,132 @@ function playStory() {
     timers = []
   }
   const stage = document.querySelector('.palco')
+  let onScreen = true
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop())).observe(stage)
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting
+      if (onScreen && !document.hidden) start()
+      else stop()
+    }).observe(stage)
   } else {
     start()
   }
-  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()))
+  document.addEventListener('visibilitychange', () => (document.hidden || !onScreen ? stop() : start()))
+}
+
+function wireSample() {
+  const sample = document.querySelector('.amostra')
+  const choices = [...sample.querySelectorAll('[data-idioma]')]
+  const selects = [...document.querySelectorAll('select[name="idioma"]')]
+  const title = sample.querySelector('[data-historia]')
+  const original = sample.querySelector('[data-original]')
+  const translation = sample.querySelector('#traducao')
+  const translate = sample.querySelector('[aria-controls="traducao"]')
+  const play = sample.querySelector('.ouvir')
+  const warning = sample.querySelector('.aviso-audio')
+  const next = sample.querySelector('[data-avancar]')
+  const previous = sample.querySelector('[data-voltar]')
+  const synth = window.speechSynthesis
+  const canSpeak = Boolean(synth && window.SpeechSynthesisUtterance)
+  const morning = [...document.querySelectorAll('[data-texto] > span')]
+  const morningTitle = document.querySelector('.cartao .titulo')
+  const italianTitle = morningTitle.textContent
+  const italian = morning.map((line) => line.textContent)
+  let selected = languageFrom(location.search)
+  let index = 0
+  let utterance = null
+
+  function stop() {
+    if (utterance) {
+      utterance = null
+      synth.cancel()
+    }
+    play.classList.remove('tocando')
+    play.setAttribute('aria-label', 'Ouvir frase com a voz do dispositivo')
+  }
+
+  function speak() {
+    if (utterance) return stop()
+    warning.hidden = true
+    const voice = new SpeechSynthesisUtterance(original.textContent)
+    voice.lang = original.lang
+    voice.rate = 0.88
+    voice.onend = () => {
+      if (utterance === voice) stop()
+    }
+    voice.onerror = () => {
+      if (utterance !== voice) return
+      stop()
+      warning.hidden = false
+    }
+    utterance = voice
+    play.classList.add('tocando')
+    play.setAttribute('aria-label', 'Parar áudio')
+    try {
+      synth.speak(voice)
+    } catch {
+      stop()
+      warning.hidden = false
+    }
+  }
+
+  function revealTranslation(show) {
+    translation.hidden = !show
+    translate.setAttribute('aria-expanded', String(show))
+    translate.textContent = show ? 'Ocultar tradução' : 'Ver tradução'
+  }
+
+  function renderLine() {
+    stop()
+    const line = storyLine(selected, index)
+    title.textContent = line.title
+    title.lang = original.lang = line.locale
+    original.textContent = line.text
+    translation.textContent = line.translation
+    sample.querySelector('.etapa').textContent = `A1 · Frase ${index + 1} de ${line.total}`
+    previous.disabled = index === 0
+    const isLast = index + 1 === line.total
+    next.classList.toggle('reiniciar', isLast)
+    next.setAttribute('aria-label', isLast ? 'Recomeçar história' : 'Próxima frase')
+    warning.hidden = canSpeak
+    revealTranslation(false)
+  }
+
+  function choose(value) {
+    selected = value
+    selects.forEach((select) => { select.value = selected })
+    choices.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.idioma === selected))
+    })
+    document.querySelector('[data-idioma-titulo]').textContent = selected ? LANGUAGE_LABELS[selected].toLowerCase() : 'idiomas'
+    const story = stories[selected || 'italiano']
+    morningTitle.textContent = story.morningTitle || italianTitle
+    morning.forEach((sentence, i) => { sentence.textContent = (story.morning || italian)[i] })
+    document.querySelector('[data-frase-it]').textContent = morning.find((sentence) => sentence.classList.contains('agora')).textContent
+    renderLine()
+  }
+
+  choices.forEach((button) => button.addEventListener('click', () => {
+    choose(button.dataset.idioma)
+    tracker.capture('lp_idioma_escolhido', { idioma: selected })
+  }))
+  selects.forEach((select) => select.addEventListener('change', () => choose(select.value)))
+  translate.addEventListener('click', () => revealTranslation(translation.hidden))
+  if (!canSpeak) sample.querySelector('#escolha').textContent = 'Qual idioma você quer ler?'
+  play.hidden = !canSpeak
+  play.addEventListener('click', speak)
+  previous.addEventListener('click', () => {
+    index -= 1
+    renderLine()
+  })
+  next.addEventListener('click', () => {
+    index = (index + 1) % storyLine(selected, index).total
+    renderLine()
+  })
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop() })
+  choose(selected)
+  sample.hidden = false
+  sample.parentElement.classList.add('interativa')
 }
 
 function fieldsOf(form) {
@@ -266,7 +389,8 @@ function showSuccess(email) {
 }
 
 async function share(box) {
-  const url = pageUrl
+  const language = document.querySelector('[data-idioma][aria-pressed="true"]')?.dataset.idioma
+  const url = language ? `${pageUrl}?idioma=${language}` : pageUrl
   const text = 'Achei um app para aprender idiomas ouvindo histórias. 15 minutos por dia, grátis.'
   try {
     if (navigator.share) {
@@ -344,5 +468,6 @@ watchHeader()
 watchDepth()
 revealOnScroll()
 lightCreatures()
+wireSample()
 playStory()
 trackVisit()

@@ -47,7 +47,7 @@
     <section class="hero" aria-labelledby="titulo">
       <div class="hero-texto">
         <p class="gancho">Estudou anos e ainda não entende quando alguém fala?</p>
-        <h1 id="titulo">Aprenda idiomas ouvindo <em>histórias<svg class="sublinhado" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11 C 40 2, 70 2, 100 10 S 160 18, 200 9 S 262 2, 298 9"/></svg></em>.</h1>
+        <h1 id="titulo">Aprenda <span data-idioma-titulo>idiomas</span> ouvindo <em>histórias<svg class="sublinhado" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11 C 40 2, 70 2, 100 10 S 160 18, 200 9 S 262 2, 298 9"/></svg></em>.</h1>
         <p class="hero-sub">Ouça histórias curtas com áudio nativo e veja a tradução de cada frase quando precisar.</p>
 
         <dl class="respostas">
@@ -64,6 +64,38 @@
             <dd><strong>4</strong><span>italiano, inglês, espanhol e francês</span></dd>
           </div>
         </dl>
+
+        <div class="amostra" hidden>
+          <p class="oferta">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
+            15 min por dia <span>Grátis, sem cartão</span>
+          </p>
+          <p id="escolha">Qual idioma você quer ouvir?</p>
+          <div class="idiomas" role="group" aria-labelledby="escolha">
+            <button type="button" data-idioma="italiano"><span aria-hidden="true">🇮🇹</span>Italiano</button>
+            <button type="button" data-idioma="ingles"><span aria-hidden="true">🇺🇸</span>Inglês</button>
+            <button type="button" data-idioma="espanhol"><span aria-hidden="true">🇪🇸</span>Espanhol</button>
+            <button type="button" data-idioma="frances"><span aria-hidden="true">🇫🇷</span>Francês</button>
+          </div>
+          <div class="leitor">
+            <div class="paisagem">
+              <span class="etapa"></span>
+              <h2 data-historia></h2>
+            </div>
+            <div class="trecho">
+              <button class="ouvir" type="button" aria-label="Ouvir frase com a voz do dispositivo">
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 4v16l13-8Z"/><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+              </button>
+              <p aria-live="polite" aria-atomic="true"><span data-original></span><span id="traducao" hidden></span></p>
+            </div>
+            <p class="aviso-audio" role="status" hidden>Áudio indisponível neste aparelho. Você pode continuar lendo.</p>
+            <div class="controles">
+              <button type="button" data-voltar aria-label="Frase anterior"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+              <button type="button" aria-controls="traducao" aria-expanded="false">Ver tradução</button>
+              <button type="button" data-avancar aria-label="Próxima frase"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+          </div>
+        </div>
 
         <form class="lista" id="lista-topo" data-lista="topo" method="post" novalidate>
           <p class="lista-alternativa"><a href="mailto:henriquemoreiradesouza4@gmail.com?subject=Lista%20de%20espera%20da%20T%C3%A9tis">Entrar na lista por e-mail</a></p>

@@ -18,6 +18,10 @@ https://language-laboratory.github.io/tetis/?utm_source=instagram&utm_medium=pai
 
 Em produção, acompanhe o evento `lista_espera_entrou` no PostHog. Conte pessoas únicas para evitar duplicidade. O perfil registra o e-mail, o idioma de interesse e a primeira origem. O evento `lp_formulario_erro` distingue um endereço inválido de uma falha de envio. Pedidos enviados pelo link de e-mail chegam separadamente.
 
+Para mostrar a experiência em um idioma específico, combine `?idioma=ingles` com os parâmetros de campanha. Os valores aceitos são `ingles`, `italiano`, `espanhol` e `frances`. A pessoa pode trocar de idioma a qualquer momento. Sem escolha, a amostra começa em italiano e o cadastro fica sem preferência.
+
+Abaixo de 960 px, a demonstração tem quatro frases com tradução e leitura pela voz do dispositivo, quando disponível. O áudio só começa por ação de quem está lendo. O evento `lp_idioma_escolhido` registra a escolha nos botões da demonstração.
+
 ## Recursos
 
 As fontes Fraunces e Lexend estão em `assets/fonts/` com suas licenças. A prévia de compartilhamento usa `assets/img/og.jpg`, gerada a partir de `tools/og.html` em 1200 × 630.
