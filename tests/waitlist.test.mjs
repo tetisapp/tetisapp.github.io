@@ -11,7 +11,7 @@ import {
 } from '../assets/js/waitlist.js'
 
 const NOW = new Date('2026-12-21T15:00:00Z')
-const PAGE = 'https://language-laboratory.github.io/tetis/?utm_source=meta'
+const PAGE = 'https://tetisapp.github.io/?utm_source=meta'
 
 test('normalizeEmail trims the spaces and lowercases', () => {
   assert.equal(normalizeEmail('  Ana.Souza@Example.COM '), 'ana.souza@example.com')

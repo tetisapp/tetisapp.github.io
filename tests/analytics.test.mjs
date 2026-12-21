@@ -16,7 +16,7 @@ test('deviceType follows the width of the screen', () => {
 })
 
 test('shouldTrack only on the published site, never on a local copy', () => {
-  assert.equal(shouldTrack({ protocol: 'https:', hostname: 'language-laboratory.github.io' }), true)
+  assert.equal(shouldTrack({ protocol: 'https:', hostname: 'tetisapp.github.io' }), true)
   assert.equal(shouldTrack({ protocol: 'file:', hostname: '' }), false)
   assert.equal(shouldTrack({ protocol: 'http:', hostname: 'localhost' }), false)
   assert.equal(shouldTrack({ protocol: 'http:', hostname: '127.0.0.1' }), false)
@@ -24,16 +24,16 @@ test('shouldTrack only on the published site, never on a local copy', () => {
 
 test('pageviewProperties describes the visit without making a person', () => {
   const props = pageviewProperties({
-    url: 'https://language-laboratory.github.io/tetis/?utm_source=meta',
+    url: 'https://tetisapp.github.io/?utm_source=meta',
     referrer: 'https://l.instagram.com/',
     screen: { width: 390, height: 844 },
     viewport: { width: 390, height: 760 },
     campaign: { utm_source: 'meta' },
     sessionId: 'sessao-1',
   })
-  assert.equal(props.$current_url, 'https://language-laboratory.github.io/tetis/?utm_source=meta')
-  assert.equal(props.$host, 'language-laboratory.github.io')
-  assert.equal(props.$pathname, '/tetis/')
+  assert.equal(props.$current_url, 'https://tetisapp.github.io/?utm_source=meta')
+  assert.equal(props.$host, 'tetisapp.github.io')
+  assert.equal(props.$pathname, '/')
   assert.equal(props.$referrer, 'https://l.instagram.com/')
   assert.equal(props.$referring_domain, 'l.instagram.com')
   assert.equal(props.$device_type, 'Mobile')
@@ -46,7 +46,7 @@ test('pageviewProperties describes the visit without making a person', () => {
 
 test('pageviewProperties marks a visit without referrer as direct', () => {
   const props = pageviewProperties({
-    url: 'https://language-laboratory.github.io/tetis/',
+    url: 'https://tetisapp.github.io/',
     referrer: '',
     screen: { width: 1440, height: 900 },
     viewport: { width: 1440, height: 820 },
@@ -77,7 +77,7 @@ test('createTracker sends each event with the visit id and the base properties',
 
 test('pageviewProperties drops private referrer paths and query strings', () => {
   const props = pageviewProperties({
-    url: 'https://language-laboratory.github.io/tetis/',
+    url: 'https://tetisapp.github.io/',
     referrer: 'https://example.org/account?email=test@example.org',
     screen: {}, viewport: {}, campaign: {}, sessionId: 'test',
   })

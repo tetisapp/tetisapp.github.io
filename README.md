@@ -1,6 +1,6 @@
 # Tétis
 
-[Aprenda idiomas ouvindo histórias](https://language-laboratory.github.io/tetis/)
+[Aprenda idiomas ouvindo histórias](https://tetisapp.github.io/)
 
 Página estática em português para a lista de espera da Tétis. O GitHub Pages publica a raiz da branch `main`. HTML, CSS, módulos JavaScript e fontes locais dispensam compilação.
 
@@ -13,7 +13,7 @@ Com Node.js 22, rode `npm test`. Para conferir a interface, sirva a raiz por HTT
 Exemplo de endereço para uma campanha de lançamento no Instagram
 
 ```text
-https://language-laboratory.github.io/tetis/?utm_source=instagram&utm_medium=paid_social&utm_campaign=lancamento&utm_content=video_01
+https://tetisapp.github.io/?utm_source=instagram&utm_medium=paid_social&utm_campaign=lancamento&utm_content=video_01
 ```
 
 Em produção, acompanhe o evento `lista_espera_entrou` no PostHog. Conte pessoas únicas para evitar duplicidade. O perfil registra o e-mail, o idioma de interesse e a primeira origem. O evento `lp_formulario_erro` distingue um endereço inválido de uma falha de envio. Pedidos enviados pelo link de e-mail chegam separadamente.
